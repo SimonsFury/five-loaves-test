@@ -6,8 +6,8 @@
 // Every file except the page carries its content in its name, so a kept file is never out of date. The page
 // itself comes from the server whenever the server answers; the kept page stands in only when it does not.
 // A new version is kept as a whole, page last, before the old one is dropped: there is always one that works.
-const FILES = ["engine-0f3af33319ab.audio.position.worklet.js", "engine-0f3af33319ab.audio.worklet.js", "engine-0f3af33319ab.js", "engine-0f3af33319ab.wasm", "game-b50d7e91c10ffb5c.pck", "later-24c717b272083341.pck", "pictures-ecd9bcfa473d5b42.pck", "music/finale-7b9f5fc5f82d.ogg", "music/market-1d88dfc6eedb.ogg", "music/table-a81ab9cb9ff9.ogg", "music/title-efd4692106ad.ogg", "loader/basket-4e707a57d81c.webp", "loader/fish-2b80a885eaee.webp", "loader/loaf-41f46a79716f.webp", "loader/logo-a4a681320f86.webp", "loader/tagline-de-b0ccf4b41497.png", "loader/tagline-en-a1a492187f1c.png", "loader/wood-b7c3b7ec76d7.webp"];
-const PACK = "game-b50d7e91c10ffb5c.pck";
+const FILES = ["engine-0f3af33319ab.audio.position.worklet.js", "engine-0f3af33319ab.audio.worklet.js", "engine-0f3af33319ab.js", "engine-0f3af33319ab.wasm", "game-8d5b83ae96fe5dd8.pck", "later-24c717b272083341.pck", "pictures-ecd9bcfa473d5b42.pck", "music/finale-7b9f5fc5f82d.ogg", "music/market-1d88dfc6eedb.ogg", "music/table-a81ab9cb9ff9.ogg", "music/title-efd4692106ad.ogg", "loader/basket-4e707a57d81c.webp", "loader/fish-2b80a885eaee.webp", "loader/loaf-41f46a79716f.webp", "loader/logo-a4a681320f86.webp", "loader/tagline-de-b0ccf4b41497.png", "loader/tagline-en-a1a492187f1c.png", "loader/wood-b7c3b7ec76d7.webp"];
+const PACK = "game-8d5b83ae96fe5dd8.pck";
 const CACHE = 'Five Loaves-files';
 const PATIENCE = 4000;  // a line that is there but brings nothing: after so many milliseconds the kept page comes
 
