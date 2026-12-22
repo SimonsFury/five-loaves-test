@@ -16,15 +16,15 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Five Loaves: a hand of bread, fish, fig, olive and honey cards on a wooden table">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" as="image" href="loader/wood.webp" fetchpriority="high">
-<link rel="preload" as="image" href="loader/logo.webp" fetchpriority="high">
-<link rel="preload" as="image" href="loader/basket.webp" fetchpriority="high">
-<link rel="preload" as="image" href="loader/loaf.webp" fetchpriority="high">
+<link rel="preload" as="image" href="loader/wood-b7c3b7ec76d7.webp" fetchpriority="high">
+<link rel="preload" as="image" href="loader/logo-a4a681320f86.webp" fetchpriority="high">
+<link rel="preload" as="image" href="loader/basket-4e707a57d81c.webp" fetchpriority="high">
+<link rel="preload" as="image" href="loader/loaf-41f46a79716f.webp" fetchpriority="high">
 <style>
 html, body, #canvas { margin: 0; padding: 0; border: 0; }
 /* A wide window (computer, tablet on its side): the game keeps the phone's shape (Simon, 29 Oct) and lies
    on a wooden table that goes on to the left and right of it (0.29; black bars before). */
-body { color: white; background: #1a110b url(loader/wood.webp) center / cover no-repeat; overflow: hidden; touch-action: none; }
+body { color: white; background: #1a110b url(loader/wood-b7c3b7ec76d7.webp) center / cover no-repeat; overflow: hidden; touch-action: none; }
 body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(75% 90% at 50% 30%, rgba(16, 9, 5, 0.42), rgba(10, 5, 3, 0.86)); }
 #canvas { display: block; position: absolute; top: 0; left: 0; background: #000; box-shadow: 0 0 calc(6vh) 1vh rgba(0, 0, 0, 0.6); }
 #canvas:focus { outline: none; }
@@ -36,7 +36,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
    made by tools/make_loader.py from the game's own pictures. */
 #fl { position: fixed; inset: 0; z-index: 1; pointer-events: none; transition: opacity 0.45s ease; }
 #fl.gone { opacity: 0; }
-#fl-col { position: absolute; top: 0; height: 100%; overflow: hidden; background: #2a1d14 url(loader/wood.webp) center / cover no-repeat; --tag-h: 54; }
+#fl-col { position: absolute; top: 0; height: 100%; overflow: hidden; background: #2a1d14 url(loader/wood-b7c3b7ec76d7.webp) center / cover no-repeat; --tag-h: 54; }
 #fl-col::before, #fl-col::after { content: ''; position: absolute; inset: 0; }
 /* the title's lamp: warm light from above the logo and dark edges (main.gd add_light) */
 #fl-col::before { background: radial-gradient(46.5% 46.5% at 50% 22%, rgba(255, 199, 115, 0.22), rgba(255, 179, 102, 0) 100%); mix-blend-mode: screen; }
@@ -93,11 +93,13 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 		filter: drop-shadow(calc(4 * var(--u)) calc(8 * var(--u)) calc(7 * var(--u)) rgba(20, 10, 4, 0.6)); } }
 	.fl-flour, .fl-mote { display: none; }
 }
-#status-notice {
-	display: none; position: fixed; left: 2rem; right: 2rem; top: 40%; z-index: 2;
-	background-color: #5b3943; border-radius: 0.5rem; border: 1px solid #9b3943; color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif; line-height: 1.3; padding: 1rem; text-align: center;
-}
+/* When something outside the game goes wrong (0.34): one sentence, one button, the technical words small below. */
+#fl-note { display: none; position: fixed; inset: 0; z-index: 2; flex-direction: column; align-items: center; justify-content: center; padding: 2rem;
+	text-align: center; background: rgba(20, 12, 7, 0.88); color: #f6ead2; font: 1.3rem/1.45 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; }
+#fl-note.open { display: flex; }
+#fl-note p { max-width: 22em; margin: 0 0 1.4em; }
+#fl-note button { font: inherit; font-weight: bold; padding: 0.7em 1.6em; border: 3px solid #c89b52; border-radius: 0.6em; background: #4f7a2e; color: #fff8e6; cursor: pointer; }
+#fl-note small { max-width: 28em; margin-top: 2em; font-size: 0.8rem; opacity: 0.55; overflow-wrap: anywhere; }
 </style>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -109,14 +111,14 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 <noscript>Your browser does not support JavaScript.</noscript>
 <div id="fl" aria-hidden="true">
 	<div id="fl-col">
-		<img class="fl" id="fl-logo" src="loader/logo.webp" alt="">
+		<img class="fl" id="fl-logo" src="loader/logo-a4a681320f86.webp" alt="">
 		<img class="fl" id="fl-tag" alt="">
-		<div class="fl" id="fl-basket"><div id="fl-glow"></div><img class="bk" src="loader/basket.webp" alt=""></div>
+		<div class="fl" id="fl-basket"><div id="fl-glow"></div><img class="bk" src="loader/basket-4e707a57d81c.webp" alt=""></div>
 		<div class="fl" id="fl-verse"></div>
 		<div class="fl" id="fl-pct" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
 	</div>
 </div>
-<div id="status-notice"></div>
+<div id="fl-note" role="alertdialog" aria-labelledby="fl-note-text"><p id="fl-note-text"></p><button></button><small></small></div>
 
 <script>
 // The loading screen's motion. Progress: the download fills four fifths (one loaf each), the start
@@ -125,10 +127,10 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 	const de = (navigator.language || 'en').toLowerCase().startsWith('de');
 	const T = de ? {
 		verse: 'Es ist ein Knabe hier, der hat fünf Gerstenbrote und zwei Fische; doch was ist das für so viele?',
-		ref: 'Johannes 6,9', loading: 'Wird geladen', tag: 'loader/tagline-de.png', lang: 'de',
+		ref: 'Johannes 6,9', loading: 'Wird geladen', tag: 'loader/tagline-de-b0ccf4b41497.png', lang: 'de',
 	} : {
 		verse: 'Here is a boy with five barley loaves and two small fish. But what difference will these make among so many?',
-		ref: 'John 6:9', loading: 'Loading', tag: 'loader/tagline-en.png', lang: 'en',
+		ref: 'John 6:9', loading: 'Loading', tag: 'loader/tagline-en-a1a492187f1c.png', lang: 'en',
 	};
 	document.documentElement.lang = T.lang;
 	const fl = document.getElementById('fl');
@@ -184,10 +186,10 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 	const pieces = [];
 	for (let k = 0; k < 5; k++) {
 		const th = (-90 + 72 * k) * Math.PI / 180;
-		pieces.push({src: 'loader/loaf.webp', x: S / 2 + Math.cos(th) * S * 0.24, y: S / 2 + Math.sin(th) * S * 0.24, w: S * 0.27, r: 72 * k, loaf: true});
+		pieces.push({src: 'loader/loaf-41f46a79716f.webp', x: S / 2 + Math.cos(th) * S * 0.24, y: S / 2 + Math.sin(th) * S * 0.24, w: S * 0.27, r: 72 * k, loaf: true});
 	}
-	pieces.push({src: 'loader/fish.webp', x: S / 2, y: S / 2 - S * 0.065, w: S * 0.4, r: 8, flip: false});
-	pieces.push({src: 'loader/fish.webp', x: S / 2, y: S / 2 + S * 0.065, w: S * 0.4, r: 8, flip: true});
+	pieces.push({src: 'loader/fish-2b80a885eaee.webp', x: S / 2, y: S / 2 - S * 0.065, w: S * 0.4, r: 8, flip: false});
+	pieces.push({src: 'loader/fish-2b80a885eaee.webp', x: S / 2, y: S / 2 + S * 0.065, w: S * 0.4, r: 8, flip: true});
 	const els = pieces.map((p) => {
 		const d = document.createElement('div');
 		d.className = 'fl-piece' + (p.loaf ? '' : ' fish') + (p.flip ? ' flip' : '');
@@ -230,7 +232,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 	window.flLoader = state;
 	let shown = 0, landed = 0, nextAt = 0, finale = false, running = true;
 	const t0 = performance.now();
-	const pictures = ['wood.webp', 'logo.webp', 'basket.webp', 'loaf.webp'].map((n) => new Promise((done) => {
+	const pictures = ['wood-b7c3b7ec76d7.webp', 'logo-a4a681320f86.webp', 'basket-4e707a57d81c.webp', 'loaf-41f46a79716f.webp'].map((n) => new Promise((done) => {
 		const im = new Image();
 		im.onload = im.onerror = done;
 		im.src = 'loader/' + n;
@@ -271,9 +273,9 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 	requestAnimationFrame(frame);
 }());
 </script>
-<script src="index.js"></script>
+<script src="engine-0f3af33319ab.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","mainPack":"game-beb5ae753728da81.pck","experimentalVK":false,"fileSizes":{"game-beb5ae753728da81.pck":11673428,"index.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"engine-0f3af33319ab","mainPack":"game-2cba591b357a4ba0.pck","experimentalVK":false,"fileSizes":{"game-2cba591b357a4ba0.pck":11792156,"engine-0f3af33319ab.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 // The game's window: the whole screen on a phone, a phone-shaped column in the middle of a wide window.
 // The page sets the canvas size itself (policy 0) and the engine follows; looked at every frame, because
@@ -297,7 +299,34 @@ GODOT_CONFIG['canvasResizePolicy'] = 0;
 	}
 	fit();
 }());
-const engine = new Engine(GODOT_CONFIG);
+// Playing without internet (0.34): once everything has come, main.gd calls flKeep and web/service-worker.js keeps
+// the game on this device. The engine would start that worker itself, but too early, so its name is taken away here.
+const WORKER = GODOT_CONFIG['serviceWorker'];
+delete GODOT_CONFIG['serviceWorker'];
+// another game on the same web address can have a worker that looks after this page until ours is there
+const ourWorker = () => {
+	const now = navigator.serviceWorker && navigator.serviceWorker.controller;
+	return now && now.scriptURL === new URL(WORKER, location.href).href ? now : null;
+};
+if (WORKER && navigator.serviceWorker && window.caches && !ourWorker()) {
+	const load = window.fetch;  // the first visit: the worker is not there yet, so the page keeps what the game loads
+	window.fetch = (what, how) => load(what, how).then((answer) => {
+		if (answer.status === 200 && /-[0-9a-f]{12,16}\.(wasm|pck|ogg)$/.test(answer.url)) {
+			const copy = answer.clone();
+			caches.open('Five Loaves-files').then((kept) => kept.put(answer.url, copy)).catch(() => 0);
+		}
+		return answer;
+	});
+}
+window.flKeep = function () {
+	const workers = navigator.serviceWorker;
+	if (!WORKER || !workers) return;
+	const keep = () => ourWorker() && ourWorker().postMessage('keep');
+	workers.addEventListener('controllerchange', keep);
+	workers.addEventListener('message', (event) => console.log('KEPT|' + event.data));  // web checks read this
+	workers.register(WORKER).then((found) => found.update().catch(() => 0)).then(keep, (err) => console.warn('The game is not kept on this device:', err));
+};
+const engine = typeof Engine === 'function' ? new Engine(GODOT_CONFIG) : null;  // null: the line broke before the engine came
 
 // The game's own storage (0.29). Every Godot game on one web address keeps its files in one browser
 // database, "/userfs", and each save writes back everything the game read when it started. With two games
@@ -344,44 +373,59 @@ function ownStorage() {
 	}).catch((err) => console.warn('Shared storage stays in use:', err));
 }
 
-(function () {
-	const statusNotice = document.getElementById('status-notice');
-	const loader = window.flLoader || {};
+// The phone's Back gesture (0.34): the first tap adds a step to the browser's history, Back takes that step, and the
+// game goes one step back instead of the page. main.gd puts its function into flBack; from the title it lets go.
+window.flStay = () => { if (!(history.state && history.state.fl)) history.pushState({fl: 1}, ''); };
+window.addEventListener('pointerdown', window.flStay, true);
+window.addEventListener('popstate', () => { if (window.flBack) window.flBack(); });
 
-	function displayFailureNotice(err) {
-		console.error(err);
-		const text = err instanceof Error ? err.message : typeof err === 'string' ? err : 'An unknown error occurred.';
-		while (statusNotice.lastChild) statusNotice.removeChild(statusNotice.lastChild);
-		text.split('\n').forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-		statusNotice.style.display = 'block';
+(function () {
+	const loader = window.flLoader || {};
+	const canvas = document.getElementById('canvas');
+
+	function note(which, detail) {
+		const de = document.documentElement.lang === 'de';  // the loading screen sets it, later the game's own setting
+		const [words, button] = {
+			line: de ? ['Das Laden ist abgebrochen. Schau, ob du Internet hast, und versuche es noch einmal.', 'Noch einmal versuchen']
+				: ['Loading broke off. Check your internet connection and try again.', 'Try again'],
+			stopped: de ? ['Dein Gerät hat das Spiel angehalten. Deine Reise ist gespeichert.', 'Weiter']
+				: ['Your device has stopped the game. Your journey is saved.', 'Go on'],
+			browser: de ? ['Dieser Browser kann das Spiel leider nicht zeigen. Mit der neuesten Version von Chrome, Edge, Firefox oder Safari klappt es.', '']
+				: ['Sorry, this browser cannot show the game. The newest Chrome, Edge, Firefox or Safari can.', ''],
+		}[which];
+		const box = document.getElementById('fl-note');
+		if (box.classList.contains('open')) return;  // the first thing that went wrong is the one that counts
+		console.warn('NOTE|' + which + '|' + detail);  // web checks read this
+		box.querySelector('p').textContent = words;
+		box.querySelector('small').textContent = detail;
+		const b = box.querySelector('button');
+		b.textContent = button;
+		b.hidden = !button;
+		b.onclick = () => location.reload();
+		box.classList.add('open');
 	}
 
+	// a phone short of memory takes the picture away, or the engine stops: a word and a way on, not a black page
+	canvas.addEventListener('webglcontextlost', (event) => {
+		event.preventDefault();
+		event.stopImmediatePropagation();  // the engine would only say it in English
+		note('stopped', 'WebGL context lost');
+	});
+	const crash = (what) => { if (loader.started && what instanceof WebAssembly.RuntimeError) note('stopped', String(what)); };
+	window.addEventListener('error', (event) => crash(event.error));
+	window.addEventListener('unhandledrejection', (event) => crash(event.reason));
+
+	if (!engine) return note('line', 'engine');
 	const missing = Engine.getMissingFeatures({threads: GODOT_THREADS_ENABLED});
 	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let registration;
-			try {
-				registration = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				registration = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			Promise.race([
-				registration.then((r) => (r != null ? Promise.reject(new Error('Service worker already exists.')) : r)).then(() => engine.installServiceWorker()),
-				new Promise((resolve) => setTimeout(() => resolve(), 2000)),
-			]).then(() => window.location.reload()).catch((err) => console.error('Error while registering service worker:', err));
-		} else {
-			displayFailureNotice('Error\nThe following features required to run Godot projects on the Web are missing:\n' + missing.join('\n'));
-		}
+		note('browser', missing.join(', '));
 	} else {
 		// the game's big download starts once the loading screen stands (at most 2.5 s later)
 		Promise.all([window.flLoaderFirst, ownStorage()]).then(() => engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) loader.download = current / total;
 			},
-		})).then(() => { loader.started = true; }, displayFailureNotice);
+		})).then(() => { loader.started = true; }, (err) => note('line', err instanceof Error ? err.message : String(err)));
 	}
 }());
 </script>
