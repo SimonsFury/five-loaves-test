@@ -288,7 +288,7 @@ html:lang(de) #fl-turn [lang=en], html:not(:lang(de)) #fl-turn [lang=de] { displ
 </script>
 <script src="engine-0f3af33319ab.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"engine-0f3af33319ab","mainPack":"game-48c9b84556c1c4fb.pck","experimentalVK":false,"fileSizes":{"game-48c9b84556c1c4fb.pck":7807032,"engine-0f3af33319ab.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"engine-0f3af33319ab","mainPack":"game-d7388a0ff4d10a6a.pck","experimentalVK":false,"fileSizes":{"game-d7388a0ff4d10a6a.pck":7808264,"engine-0f3af33319ab.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 // The game's window: the whole screen on a phone, a phone-shaped column in the middle of a wide window.
 // The page sets the canvas size itself (policy 0) and the engine follows; looked at every frame, because
@@ -408,6 +408,25 @@ window.addEventListener('popstate', () => { if (window.flBack) window.flBack(); 
 	};
 	document.addEventListener('visibilitychange', () => { if (wanted) window.flAwake(true); });
 })();
+// Another app, another tab, the screen goes dark: a browser lets the music of a hidden page play on, so the page holds
+// the sound itself until somebody is back (0.40). The engine makes all of it in one AudioContext, kept here at birth.
+(function () {
+	const rooms = window.flSound = [];
+	for (const name of ['AudioContext', 'webkitAudioContext']) {
+		if (window[name]) window[name] = new Proxy(window[name], {construct: (Real, how) => { rooms.push(new Real(...how)); return rooms[rooms.length - 1]; }});
+	}
+	document.addEventListener('visibilitychange', () => {
+		for (const room of rooms) {
+			if (document.hidden && room.state === 'running') {
+				room.flWaits = true;
+				room.suspend().catch(() => {});
+			} else if (!document.hidden && (room.flWaits || room.state === 'interrupted')) {  // an iPhone interrupts it itself
+				room.flWaits = false;
+				room.resume().catch(() => {});  // if the browser says no, the next tap wakes it (the engine does that)
+			}
+		}
+	});
+})();
 
 (function () {
 	const loader = window.flLoader || {};
@@ -420,6 +439,8 @@ window.addEventListener('popstate', () => { if (window.flBack) window.flBack(); 
 				: ['Loading broke off. Check your internet connection and try again.', 'Try again'],
 			stopped: de ? ['Dein Gerät hat das Spiel angehalten. Deine Reise ist gespeichert.', 'Weiter']
 				: ['Your device has stopped the game. Your journey is saved.', 'Go on'],
+			twice: de ? ['Das Spiel ist noch einmal offen, in einem anderen Tab. Deine Reise geht dort weiter.', 'Hier spielen']
+				: ['The game is open a second time, in another tab. Your journey goes on there.', 'Play here'],
 			browser: de ? ['Dieser Browser kann das Spiel leider nicht zeigen. Mit der neuesten Version von Chrome, Edge, Firefox oder Safari klappt es.', '']
 				: ['Sorry, this browser cannot show the game. The newest Chrome, Edge, Firefox or Safari can.', ''],
 		}[which];
@@ -444,6 +465,19 @@ window.addEventListener('popstate', () => { if (window.flBack) window.flBack(); 
 	const crash = (what) => { if (loader.started && what instanceof WebAssembly.RuntimeError) note('stopped', String(what)); };
 	window.addEventListener('error', (event) => crash(event.error));
 	window.addEventListener('unhandledrejection', (event) => crash(event.reason));
+	// The game open twice (0.40): both pages would write the same saves, and the older one would take back what the newer one
+	// has won. So the page that opened last plays, and the other one stops for good: no picture, no sound, only this note.
+	const opened = Date.now() + Math.random();
+	const others = 'BroadcastChannel' in window ? new BroadcastChannel('five-loaves') : null;
+	if (others) {
+		others.onmessage = (event) => {
+			if (event.data <= opened) return;
+			window.requestAnimationFrame = () => 0;
+			window.flSound.splice(0).forEach((room) => room.suspend().catch(() => {}));
+			note('twice', '');
+		};
+		others.postMessage(opened);
+	}
 
 	if (!engine) return note('line', 'engine');
 	const missing = Engine.getMissingFeatures({threads: GODOT_THREADS_ENABLED});
