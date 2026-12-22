@@ -4,14 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 <title>Five Loaves</title>
+<meta name="description" content="A calm card game about the day five loaves and two fish fed five thousand. Free, no ads, no login.">
+<!-- the card a shared link shows; SITE is filled in by tools/project.py build-web (site address) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Small Stone Studio">
+<meta property="og:title" content="Five Loaves">
+<meta property="og:description" content="A calm card game about the day five loaves and two fish fed five thousand. Free, no ads, no login.">
+<meta property="og:url" content="https://simonsfury.github.io/five-loaves-test/">
+<meta property="og:image" content="https://simonsfury.github.io/five-loaves-test/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five Loaves: a hand of bread, fish, fig, olive and honey cards on a wooden table">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="loader/wood.webp" fetchpriority="high">
 <link rel="preload" as="image" href="loader/logo.webp" fetchpriority="high">
 <link rel="preload" as="image" href="loader/basket.webp" fetchpriority="high">
 <link rel="preload" as="image" href="loader/loaf.webp" fetchpriority="high">
 <style>
 html, body, #canvas { margin: 0; padding: 0; border: 0; }
-body { color: white; background-color: black; overflow: hidden; touch-action: none; }
-#canvas { display: block; }
+/* A wide window (computer, tablet on its side): the game keeps the phone's shape (Simon, 29 Oct) and lies
+   on a wooden table that goes on to the left and right of it (0.29; black bars before). */
+body { color: white; background: #1a110b url(loader/wood.webp) center / cover no-repeat; overflow: hidden; touch-action: none; }
+body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(75% 90% at 50% 30%, rgba(16, 9, 5, 0.42), rgba(10, 5, 3, 0.86)); }
+#canvas { display: block; position: absolute; top: 0; left: 0; background: #000; box-shadow: 0 0 calc(6vh) 1vh rgba(0, 0, 0, 0.6); }
 #canvas:focus { outline: none; }
 
 /* The loading screen (0.25, Simon 26 Nov: "five loaves, one by one"): the title's table, logo and
@@ -19,7 +34,7 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
    and the basket glows as the game takes over. Sizes are in the game's units: 1080 wide (--u px
    each), as tall as the screen allows (--h), like the game's keep_width stretch. Art: web/loader,
    made by tools/make_loader.py from the game's own pictures. */
-#fl { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: #000; transition: opacity 0.45s ease; }
+#fl { position: fixed; inset: 0; z-index: 1; pointer-events: none; transition: opacity 0.45s ease; }
 #fl.gone { opacity: 0; }
 #fl-col { position: absolute; top: 0; height: 100%; overflow: hidden; background: #2a1d14 url(loader/wood.webp) center / cover no-repeat; --tag-h: 54; }
 #fl-col::before, #fl-col::after { content: ''; position: absolute; inset: 0; }
@@ -258,9 +273,76 @@ body { color: white; background-color: black; overflow: hidden; touch-action: no
 </script>
 <script src="index.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","mainPack":"game-34a4611f4bd2dfb6.pck","experimentalVK":false,"fileSizes":{"game-34a4611f4bd2dfb6.pck":22495656,"index.wasm":28996398},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","mainPack":"game-05657d8b93e19de8.pck","experimentalVK":false,"fileSizes":{"game-05657d8b93e19de8.pck":21625672,"index.wasm":28996398},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
+// The game's window: the whole screen on a phone, a phone-shaped column in the middle of a wide window.
+// The page sets the canvas size itself (policy 0) and the engine follows; looked at every frame, because
+// phone browsers change the height without a word when their bars slide away.
+GODOT_CONFIG['canvasResizePolicy'] = 0;
+(function () {
+	const canvas = document.getElementById('canvas');
+	function fit() {
+		const r = window.devicePixelRatio || 1;
+		const h = Math.floor(window.innerHeight * r);
+		const w = Math.min(Math.floor(window.innerWidth * r), Math.floor(h * 1080 / 1920));
+		if (w > 0 && h > 0 && (canvas.width !== w || canvas.height !== h)) {
+			canvas.width = w;
+			canvas.height = h;
+			canvas.style.width = (w / r) + 'px';
+			canvas.style.height = (h / r) + 'px';
+		}
+		const left = Math.round((window.innerWidth * r - w) / 2) / r + 'px';
+		if (canvas.style.left !== left) canvas.style.left = left;
+		requestAnimationFrame(fit);
+	}
+	fit();
+}());
 const engine = new Engine(GODOT_CONFIG);
+
+// The game's own storage (0.29). Every Godot game on one web address keeps its files in one browser
+// database, "/userfs", and each save writes back everything the game read when it started. With two games
+// open in two tabs, the one deleted or rolled back the other's saves (tests/shared_storage.cjs proves it).
+// So this page gives the game a database of its own and, the first time, copies the game's files over from
+// the shared one. If that fails, the game keeps using the shared one, as before.
+function ownStorage() {
+	const SHARED = '/userfs', OWN = '/userfs Five Loaves', HOME = '/userfs/godot/app_userdata/Five Loaves';
+	const FILES = 'FILE_DATA', VERSION = 21;  // the engine's own names (IDBFS)
+	if (!window.indexedDB) return Promise.resolve();
+	const original = IDBFactory.prototype.open;
+	const open = (name, make) => new Promise((done, fail) => {
+		const r = make ? original.call(indexedDB, name, VERSION) : original.call(indexedDB, name);
+		r.onupgradeneeded = () => {
+			if (make) r.result.createObjectStore(FILES).createIndex('timestamp', 'timestamp', {unique: false});
+			else r.transaction.abort();  // there is no shared one, and none shall be made
+		};
+		r.onsuccess = () => done(r.result);
+		r.onerror = (e) => { e.preventDefault(); if (make) fail(r.error); else done(null); };
+		r.onblocked = () => fail(new Error('storage blocked'));
+	});
+	const ask = (request) => new Promise((done, fail) => {
+		request.onsuccess = () => done(request.result);
+		request.onerror = () => fail(request.error);
+	});
+	const bringOver = async (own) => {
+		if (await ask(own.transaction(FILES).objectStore(FILES).count()) > 0) return;
+		const shared = await open(SHARED, false);
+		if (!shared) return;
+		if (shared.objectStoreNames.contains(FILES)) {
+			const from = shared.transaction(FILES).objectStore(FILES);
+			const [keys, values] = await Promise.all([ask(from.getAllKeys()), ask(from.getAll())]);
+			const mine = keys.map((k, i) => [k, values[i]]).filter(([k]) => (HOME.startsWith(k) || k === HOME || String(k).startsWith(HOME + '/')) && !String(k).includes('/shader_cache'));
+			if (mine.some(([k]) => k === HOME)) {
+				const t = own.transaction(FILES, 'readwrite');
+				mine.forEach(([k, v]) => t.objectStore(FILES).put(v, k));
+				await new Promise((done, fail) => { t.oncomplete = done; t.onerror = t.onabort = () => fail(t.error); });
+			}
+		}
+		shared.close();
+	};
+	return open(OWN, true).then((own) => bringOver(own).finally(() => own.close())).then(() => {
+		IDBFactory.prototype.open = function (name, ...rest) { return original.call(this, name === SHARED ? OWN : name, ...rest); };
+	}).catch((err) => console.warn('Shared storage stays in use:', err));
+}
 
 (function () {
 	const statusNotice = document.getElementById('status-notice');
@@ -295,7 +377,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		// the game's big download starts once the loading screen stands (at most 2.5 s later)
-		(window.flLoaderFirst || Promise.resolve()).then(() => engine.startGame({
+		Promise.all([window.flLoaderFirst, ownStorage()]).then(() => engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) loader.download = current / total;
 			},
