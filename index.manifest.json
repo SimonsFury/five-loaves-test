@@ -1,1 +1,32 @@
-{"background_color":"#4a3524","display":"standalone","icons":[{"sizes":"144x144","src":"index.144x144.png","type":"image/png"},{"sizes":"180x180","src":"index.180x180.png","type":"image/png"},{"sizes":"512x512","src":"index.512x512.png","type":"image/png"}],"name":"Five Loaves","orientation":"portrait","start_url":"./index.html"}
+{
+ "background_color": "#1c120b",
+ "display": "standalone",
+ "icons": [
+  {
+   "sizes": "144x144",
+   "src": "index.144x144.png",
+   "type": "image/png"
+  },
+  {
+   "sizes": "180x180",
+   "src": "index.180x180.png",
+   "type": "image/png"
+  },
+  {
+   "sizes": "512x512",
+   "src": "index.512x512.png",
+   "type": "image/png"
+  },
+  {
+   "sizes": "512x512",
+   "src": "index.512x512.png",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "name": "Five Loaves",
+ "orientation": "portrait",
+ "start_url": "./index.html",
+ "short_name": "Five Loaves",
+ "theme_color": "#1c120b"
+}
