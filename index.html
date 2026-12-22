@@ -288,7 +288,7 @@ html:lang(de) #fl-turn [lang=en], html:not(:lang(de)) #fl-turn [lang=de] { displ
 </script>
 <script src="engine-0f3af33319ab.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"engine-0f3af33319ab","mainPack":"game-7360fbf3d934c484.pck","experimentalVK":false,"fileSizes":{"game-7360fbf3d934c484.pck":7856320,"engine-0f3af33319ab.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"engine-0f3af33319ab","mainPack":"game-caef373ee6bc2693.pck","experimentalVK":false,"fileSizes":{"game-caef373ee6bc2693.pck":7858336,"engine-0f3af33319ab.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 // The game's window: the whole screen on a phone, a phone-shaped column in the middle of a wide window.
 // The page sets the canvas size itself (policy 0) and the engine follows; looked at every frame, because
@@ -312,17 +312,20 @@ GODOT_CONFIG['canvasResizePolicy'] = 0;
 	}
 	fit();
 }());
+// Where a browser keeps nothing (cookies switched off, some pages inside another site), asking for its storage alone is
+// an error, and the game never started (0.42).
+const allowed = (ask) => { try { return ask(); } catch (refused) { return null; } };
 // Playing without internet (0.34): once everything has come, main.gd calls flKeep and web/service-worker.js keeps
 // the game on this device. The engine would start that worker itself, but too early, so its name is taken away here.
 const WORKER = GODOT_CONFIG['serviceWorker'];
 delete GODOT_CONFIG['serviceWorker'];
 // another game on the same web address can have a worker that looks after this page until ours is there
 const ourWorker = () => {
-	const now = navigator.serviceWorker && navigator.serviceWorker.controller;
+	const now = allowed(() => navigator.serviceWorker.controller);
 	return now && now.scriptURL === new URL(WORKER, location.href).href ? now : null;
 };
 const keeping = [];  // files that are still being written: flKeep waits for them, or the worker would fetch them again (0.36)
-if (WORKER && navigator.serviceWorker && window.caches && !ourWorker()) {
+if (WORKER && allowed(() => navigator.serviceWorker && window.caches) && !ourWorker()) {
 	const load = window.fetch;  // the first visit: the worker is not there yet, so the page keeps what the game loads
 	window.fetch = (what, how) => load(what, how).then((answer) => {
 		if (answer.status === 200 && /-[0-9a-f]{12,16}\.(wasm|pck|ogg)$/.test(answer.url)) {
@@ -333,7 +336,7 @@ if (WORKER && navigator.serviceWorker && window.caches && !ourWorker()) {
 	});
 }
 window.flKeep = function () {
-	const workers = navigator.serviceWorker;
+	const workers = allowed(() => navigator.serviceWorker);
 	if (!WORKER || !workers) return;
 	const keep = () => ourWorker() && ourWorker().postMessage('keep');
 	workers.addEventListener('controllerchange', keep);
@@ -351,7 +354,7 @@ const engine = typeof Engine === 'function' ? new Engine(GODOT_CONFIG) : null;  
 function ownStorage() {
 	const SHARED = '/userfs', OWN = '/userfs Five Loaves', HOME = '/userfs/godot/app_userdata/Five Loaves';
 	const FILES = 'FILE_DATA', VERSION = 21;  // the engine's own names (IDBFS)
-	if (!window.indexedDB) return Promise.resolve();
+	if (!allowed(() => window.indexedDB)) return Promise.resolve();
 	const original = IDBFactory.prototype.open;
 	const open = (name, make) => new Promise((done, fail) => {
 		const r = make ? original.call(indexedDB, name, VERSION) : original.call(indexedDB, name);
