@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1089a508e7f9d32c';
+const CACHE_VERSION = 'a7515b7ab35dc713';
 /** @type {string} */
 const CACHE_PREFIX = 'Five Loaves-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -17,7 +17,7 @@ const ENSURE_CROSSORIGIN_ISOLATION_HEADERS = false;
 const CACHED_FILES = ["index.html","index.js","index.offline.html","index.icon.png","index.apple-touch-icon.png","index.audio.worklet.js","index.audio.position.worklet.js"];
 // Files that we might not want the user to preload, and will only be cached on first load.
 /** @type {string[]} */
-const CACHEABLE_FILES = ["index.wasm","game-7868f3199b168d0b.pck", "later-f129a1d6c4698cd3.pck", "music/finale-7b9f5fc5f82d.ogg", "music/market-1d88dfc6eedb.ogg", "music/table-a81ab9cb9ff9.ogg", "music/title-efd4692106ad.ogg", "loader/basket.webp", "loader/fish.webp", "loader/loaf.webp", "loader/logo.webp", "loader/tagline-de.png", "loader/tagline-en.png", "loader/wood.webp"];
+const CACHEABLE_FILES = ["index.wasm","game-beb5ae753728da81.pck", "later-f129a1d6c4698cd3.pck", "music/finale-7b9f5fc5f82d.ogg", "music/market-1d88dfc6eedb.ogg", "music/table-a81ab9cb9ff9.ogg", "music/title-efd4692106ad.ogg", "loader/basket.webp", "loader/fish.webp", "loader/loaf.webp", "loader/logo.webp", "loader/tagline-de.png", "loader/tagline-en.png", "loader/wood.webp"];
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
 
 self.addEventListener('install', (event) => {
@@ -167,5 +167,5 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('activate', (event) => {
 	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.keys().then((reqs) => Promise.all(
-		reqs.filter((r) => /(game|later)-[0-9a-f]+\.pck$/.test(r.url) && !["game-7868f3199b168d0b.pck", "later-f129a1d6c4698cd3.pck"].some((n) => r.url.endsWith(n))).map((r) => cache.delete(r))))));
+		reqs.filter((r) => /(game|later)-[0-9a-f]+\.pck$/.test(r.url) && !["game-beb5ae753728da81.pck", "later-f129a1d6c4698cd3.pck"].some((n) => r.url.endsWith(n))).map((r) => cache.delete(r))))));
 });
