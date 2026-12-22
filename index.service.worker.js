@@ -6,8 +6,8 @@
 // Every file except the page carries its content in its name, so a kept file is never out of date. The page
 // itself comes from the server whenever the server answers; the kept page stands in only when it does not.
 // A new version is kept as a whole, page last, before the old one is dropped: there is always one that works.
-const FILES = ["engine-0f3af33319ab.audio.position.worklet.js", "engine-0f3af33319ab.audio.worklet.js", "engine-0f3af33319ab.js", "engine-0f3af33319ab.wasm", "game-718388f2a35c34e4.pck", "later-a8aef8491ee3cf4b.pck", "music/finale-7b9f5fc5f82d.ogg", "music/market-1d88dfc6eedb.ogg", "music/table-a81ab9cb9ff9.ogg", "music/title-efd4692106ad.ogg", "loader/basket-4e707a57d81c.webp", "loader/fish-2b80a885eaee.webp", "loader/loaf-41f46a79716f.webp", "loader/logo-a4a681320f86.webp", "loader/tagline-de-b0ccf4b41497.png", "loader/tagline-en-a1a492187f1c.png", "loader/wood-b7c3b7ec76d7.webp"];
-const PACK = "game-718388f2a35c34e4.pck";
+const FILES = ["engine-0f3af33319ab.audio.position.worklet.js", "engine-0f3af33319ab.audio.worklet.js", "engine-0f3af33319ab.js", "engine-0f3af33319ab.wasm", "game-020e2e4d1e61a101.pck", "later-5ee7e87ffc95cb3a.pck", "music/finale-7b9f5fc5f82d.ogg", "music/market-1d88dfc6eedb.ogg", "music/table-a81ab9cb9ff9.ogg", "music/title-efd4692106ad.ogg", "loader/basket-4e707a57d81c.webp", "loader/fish-2b80a885eaee.webp", "loader/loaf-41f46a79716f.webp", "loader/logo-a4a681320f86.webp", "loader/tagline-de-b0ccf4b41497.png", "loader/tagline-en-a1a492187f1c.png", "loader/wood-b7c3b7ec76d7.webp"];
+const PACK = "game-020e2e4d1e61a101.pck";
 const CACHE = 'Five Loaves-files';
 const PATIENCE = 4000;  // a line that is there but brings nothing: after so many milliseconds the kept page comes
 
@@ -28,12 +28,17 @@ self.addEventListener('fetch', (event) => {
 	else if (/-[0-9a-f]{12,16}\.[a-z.]+$/.test(request.url)) event.respondWith(file(request, event));
 });
 
+const writing = new Set();  // files that are being kept right now: keep() waits for them instead of fetching them again (0.36)
 async function file(request, event) {
 	const cache = await caches.open(CACHE);
 	const kept = await cache.match(request.url);
 	if (kept) return kept;
 	const answer = await fetch(request);
-	if (answer.status === 200) event.waitUntil(cache.put(request.url, answer.clone()).catch(() => 0));
+	if (answer.status === 200) {
+		const put = cache.put(request.url, answer.clone()).catch(() => 0).finally(() => writing.delete(put));
+		writing.add(put);
+		event.waitUntil(put);
+	}
 	return answer;
 }
 
@@ -55,6 +60,7 @@ self.addEventListener('message', (event) => {
 });
 
 async function keep() {
+	await Promise.all(writing);
 	const cache = await caches.open(CACHE);
 	for (const name of FILES) {
 		if (await cache.match(name)) continue;

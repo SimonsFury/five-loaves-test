@@ -275,7 +275,7 @@ body::before { content: ''; position: fixed; inset: 0; background: radial-gradie
 </script>
 <script src="engine-0f3af33319ab.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"engine-0f3af33319ab","mainPack":"game-718388f2a35c34e4.pck","experimentalVK":false,"fileSizes":{"game-718388f2a35c34e4.pck":11800572,"engine-0f3af33319ab.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"engine-0f3af33319ab","mainPack":"game-020e2e4d1e61a101.pck","experimentalVK":false,"fileSizes":{"game-020e2e4d1e61a101.pck":7686656,"engine-0f3af33319ab.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 // The game's window: the whole screen on a phone, a phone-shaped column in the middle of a wide window.
 // The page sets the canvas size itself (policy 0) and the engine follows; looked at every frame, because
@@ -308,12 +308,13 @@ const ourWorker = () => {
 	const now = navigator.serviceWorker && navigator.serviceWorker.controller;
 	return now && now.scriptURL === new URL(WORKER, location.href).href ? now : null;
 };
+const keeping = [];  // files that are still being written: flKeep waits for them, or the worker would fetch them again (0.36)
 if (WORKER && navigator.serviceWorker && window.caches && !ourWorker()) {
 	const load = window.fetch;  // the first visit: the worker is not there yet, so the page keeps what the game loads
 	window.fetch = (what, how) => load(what, how).then((answer) => {
 		if (answer.status === 200 && /-[0-9a-f]{12,16}\.(wasm|pck|ogg)$/.test(answer.url)) {
 			const copy = answer.clone();
-			caches.open('Five Loaves-files').then((kept) => kept.put(answer.url, copy)).catch(() => 0);
+			keeping.push(caches.open('Five Loaves-files').then((kept) => kept.put(answer.url, copy)).catch(() => 0));
 		}
 		return answer;
 	});
@@ -324,7 +325,8 @@ window.flKeep = function () {
 	const keep = () => ourWorker() && ourWorker().postMessage('keep');
 	workers.addEventListener('controllerchange', keep);
 	workers.addEventListener('message', (event) => console.log('KEPT|' + event.data));  // web checks read this
-	workers.register(WORKER).then((found) => found.update().catch(() => 0)).then(keep, (err) => console.warn('The game is not kept on this device:', err));
+	Promise.all(keeping).then(() => workers.register(WORKER)).then((found) => found.update().catch(() => 0))
+		.then(keep, (err) => console.warn('The game is not kept on this device:', err));
 };
 const engine = typeof Engine === 'function' ? new Engine(GODOT_CONFIG) : null;  // null: the line broke before the engine came
 
