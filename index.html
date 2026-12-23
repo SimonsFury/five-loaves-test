@@ -6,7 +6,7 @@
 <title>Five Loaves</title>
 <meta name="description" content="A calm card game about the day five loaves and two fish fed five thousand. Free, no ads, no login.">
 <!-- which build this is: tools/publish_test.py and tools/publish_live.py look here before they send it anywhere -->
-<meta name="version" content="0.44.0">
+<meta name="version" content="0.45.0">
 <!-- the card a shared link shows; SITE is filled in by tools/project.py build-web (site address) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Small Stone Studio">
@@ -142,7 +142,7 @@ html:lang(de) #fl-turn [lang=en], html:not(:lang(de)) #fl-turn [lang=de] { displ
 	const de = (navigator.language || 'en').toLowerCase().startsWith('de');
 	const T = de ? {
 		verse: 'Es ist ein Knabe hier, der hat fünf Gerstenbrote und zwei Fische; doch was ist das für so viele?',
-		ref: 'Johannes 6,9', loading: 'Wird geladen', tag: 'loader/tagline-de-b0ccf4b41497.png', lang: 'de',
+		ref: 'Johannes 6,9 · Schlachter 2000', loading: 'Wird geladen', tag: 'loader/tagline-de-b0ccf4b41497.png', lang: 'de',
 	} : {
 		verse: 'Here is a boy with five barley loaves and two small fish. But what difference will these make among so many?',
 		ref: 'John 6:9', loading: 'Loading', tag: 'loader/tagline-en-a1a492187f1c.png', lang: 'en',
@@ -290,7 +290,7 @@ html:lang(de) #fl-turn [lang=en], html:not(:lang(de)) #fl-turn [lang=de] { displ
 </script>
 <script src="engine-0f3af33319ab.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"engine-0f3af33319ab","mainPack":"game-8d5b83ae96fe5dd8.pck","experimentalVK":false,"fileSizes":{"game-8d5b83ae96fe5dd8.pck":803152,"engine-0f3af33319ab.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"engine-0f3af33319ab","mainPack":"game-835157044c910568.pck","experimentalVK":false,"fileSizes":{"game-835157044c910568.pck":804672,"engine-0f3af33319ab.wasm":19254675},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 // The game's window: the whole screen on a phone, a phone-shaped column in the middle of a wide window.
 // The page sets the canvas size itself (policy 0) and the engine follows; looked at every frame, because
